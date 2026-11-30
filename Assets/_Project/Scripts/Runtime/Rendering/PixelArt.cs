@@ -76,6 +76,7 @@ namespace HordeLab
             System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "atlas_units.png"), Zoomed(UnitSheet(), zoom));
             System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "atlas_stamps.png"), Zoomed(BuildStampCanvas(), zoom / 2));
             System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "atlas_tiles.png"), Zoomed(BuildTileCanvas(), zoom / 2));
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "studio_logo.png"), Zoomed(DrawStudioLogo(), zoom));
         }
 
         /// <summary>Bản xem cho người: mỗi hàng 1 loại quân, 4 khung đi + 4 khung đánh (atlas thật thì 2 hàng / loại).</summary>

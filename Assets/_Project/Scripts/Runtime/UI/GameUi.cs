@@ -224,6 +224,38 @@ namespace HordeLab
             BuildPause();
             BuildMarketPick();
             BuildSettings();
+            if (!Application.isBatchMode) StartCoroutine(StudioSplash());   // bot / đo hiệu năng chạy ngầm: bỏ qua
+        }
+
+        // ------------------------------------------------------------------
+        // Màn logo studio lúc mở game: logo hiện dần → giữ → cả màn mờ đi lộ menu. Bấm chuột / phím để bỏ qua.
+        // ------------------------------------------------------------------
+        System.Collections.IEnumerator StudioSplash()
+        {
+            const float LogoIn = 0.5f, Hold = 1.6f, Out = 0.6f, Zoom = 4f;
+            var cv = NewCanvas("Studio Splash", 300, true);
+            var group = cv.gameObject.AddComponent<CanvasGroup>();
+            var bg = Img(cv.transform, White, PixelArt.StudioBg, false, true, "Splash bg");
+            bg.rectTransform.Fill();
+            var tex = PixelArt.StudioLogoTexture();
+            var logo = Img(cv.transform, Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f), new Color(1f, 1f, 1f, 0f), false, false, "Studio logo");
+            logo.AtCenter(0f, 0f, tex.width * Zoom, tex.height * Zoom);
+
+            bool Skip() => Input.anyKeyDown;
+            float t = 0f;
+            for (; t < LogoIn + Hold && !Skip(); t += Time.unscaledDeltaTime)
+            {
+                logo.color = new Color(1f, 1f, 1f, Smooth(Mathf.Clamp01(t / LogoIn)));
+                yield return null;
+            }
+            logo.color = Color.white;
+            for (t = 0f; t < Out; t += Time.unscaledDeltaTime)
+            {
+                group.alpha = 1f - Smooth(t / Out);
+                yield return null;
+            }
+            Destroy(cv.gameObject);
+            Destroy(tex);
         }
 
         // ------------------------------------------------------------------
