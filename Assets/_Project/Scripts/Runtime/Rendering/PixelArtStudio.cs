@@ -9,7 +9,7 @@ namespace HordeLab
     /// </summary>
     public static partial class PixelArt
     {
-        public static Color32 StudioBg => Rgb(247, 241, 232);
+        public static Color32 StudioBg => Rgb(8, 5, 10);          // nền đen (trùng màu lớp chuyển cảnh)
 
         public static Canvas DrawStudioLogo()
         {
@@ -63,7 +63,7 @@ namespace HordeLab
                 new[] { "....##", "....##", "....##", ".#####", "##..##", "##..##", "##..##", "##..##", ".#####" },    // d
                 new[] { "", "", "", ".####.", "##..##", "##..##", "######", "##....", ".#####" },                      // e
             };
-            Color32 ink = sideL, inkD = sideD;
+            Color32 ink = Rgb(232, 106, 90), inkD = Rgb(217, 153, 143);   // chữ sáng hơn cho nổi trên nền đen
             int total = -1;
             foreach (var g in word) { int w = 0; foreach (var r in g) w = Mathf.Max(w, r.Length); total += w + 1; }
             int cx = (W - total * 2) / 2, ty = 133;
