@@ -19,12 +19,14 @@ namespace HordeLab
         static float EaseOut(float p) { p = Mathf.Clamp01(p); float q = 1f - p; return 1f - q * q * q; }
         static float EaseOutBack(float p) { p = Mathf.Clamp01(p) - 1f; const float k = 1.9f; return 1f + (k + 1f) * p * p * p + k * p * p; }
 
-        /// <summary>Vẽ logo tại thời điểm <paramref name="t"/> giây của hoạt cảnh (mặc định: đã vẽ xong).</summary>
-        public static Canvas DrawStudioLogo(float t = 99f, Canvas s = null)
+        /// <summary>Vẽ logo tại thời điểm <paramref name="t"/> giây của hoạt cảnh (mặc định: đã vẽ xong).
+        /// <paramref name="opaque"/> = false: nền trong suốt (trong game nền đen nằm riêng phía sau, tránh 2 lớp đen chồng nhau lộ ô vuông khi mờ đi).</summary>
+        public static Canvas DrawStudioLogo(float t = 99f, Canvas s = null, bool opaque = true)
         {
             const int W = StudioW, H = StudioH, ex = 1;               // ex: lề trái của núi (pixel)
             s ??= new Canvas(W, H);
             Color32 bg = StudioBg;
+            if (!opaque) bg.a = 0;                                     // chữ sáng dần từ trong suốt (Lerp cả kênh alpha)
             for (int i = 0; i < s.Px.Length; i++) s.Px[i] = bg;
 
             // ô chữ nhật theo đơn vị thiết kế → pixel (x lệch 2 để mọi bậc núi rơi đúng ô, bậc 8x16 → 6x12 pixel); dy: lệch dọc (pixel)

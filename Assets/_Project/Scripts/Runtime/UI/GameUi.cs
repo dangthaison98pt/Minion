@@ -244,7 +244,7 @@ namespace HordeLab
             var logo = Img(cv.transform, sprite, Color.white, false, false, "Studio logo");
             logo.AtCenter(0f, 0f, tex.width * Zoom, tex.height * Zoom);
 
-            void Draw(float at) { PixelArt.DrawStudioLogo(at, frame); tex.SetPixels32(frame.Px); tex.Apply(false); }
+            void Draw(float at) { PixelArt.DrawStudioLogo(at, frame, false); tex.SetPixels32(frame.Px); tex.Apply(false); }
             float t = 0f;
             for (; t < PixelArt.StudioAnimEnd + Hold && !Input.anyKeyDown; t += Time.unscaledDeltaTime)
             {
