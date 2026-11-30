@@ -228,12 +228,12 @@ namespace HordeLab
         }
 
         // ------------------------------------------------------------------
-        // Màn logo studio lúc mở game: hoạt cảnh logo tự dựng → giữ một nhịp → logo phóng nhẹ và cả màn mờ đi lộ menu.
+        // Màn logo studio lúc mở game: màn đen một nhịp → hoạt cảnh logo tự dựng (khoảng 3,4 giây) → giữ một nhịp → logo phóng nhẹ và cả màn mờ đi lộ menu.
         // Bấm chuột / phím để bỏ qua (chuyển ngay sang bước mờ ra menu).
         // ------------------------------------------------------------------
         System.Collections.IEnumerator StudioSplash()
         {
-            const float Hold = 0.7f, Out = 0.7f, Zoom = 4f, ZoomOut = 0.12f;
+            const float Delay = 0.5f, Speed = 0.8f, Hold = 0.8f, Out = 0.7f, Zoom = 4f, ZoomOut = 0.12f;
             var cv = NewCanvas("Studio Splash", 300, true);
             var group = cv.gameObject.AddComponent<CanvasGroup>();
             var bg = Img(cv.transform, White, PixelArt.StudioBg, false, true, "Splash bg");
@@ -245,8 +245,14 @@ namespace HordeLab
             logo.AtCenter(0f, 0f, tex.width * Zoom, tex.height * Zoom);
 
             void Draw(float at) { PixelArt.DrawStudioLogo(at, frame, false); tex.SetPixels32(frame.Px); tex.Apply(false); }
+            // lúc mới mở game máy còn đang nạp, vài khung đầu giật rất lâu: mỗi khung chỉ cho tiến tối đa 1/30 giây
+            // để hoạt cảnh không nhảy cóc; thêm một nhịp màn đen trước khi logo bắt đầu dựng
+            float Step() => Mathf.Min(Time.unscaledDeltaTime, 1f / 30f);
+            Draw(0f);
+            bool skip = false;
+            for (float w = 0f; w < Delay && !(skip = Input.anyKeyDown); w += Step()) yield return null;
             float t = 0f;
-            for (; t < PixelArt.StudioAnimEnd + Hold && !Input.anyKeyDown; t += Time.unscaledDeltaTime)
+            for (; !skip && t < PixelArt.StudioAnimEnd + Hold && !(skip = Input.anyKeyDown); t += Step() * Speed)
             {
                 Draw(t);
                 yield return null;
