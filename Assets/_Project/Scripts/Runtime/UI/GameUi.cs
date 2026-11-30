@@ -228,33 +228,39 @@ namespace HordeLab
         }
 
         // ------------------------------------------------------------------
-        // Màn logo studio lúc mở game: logo hiện dần → giữ → cả màn mờ đi lộ menu. Bấm chuột / phím để bỏ qua.
+        // Màn logo studio lúc mở game: hoạt cảnh logo tự dựng → giữ một nhịp → logo phóng nhẹ và cả màn mờ đi lộ menu.
+        // Bấm chuột / phím để bỏ qua (chuyển ngay sang bước mờ ra menu).
         // ------------------------------------------------------------------
         System.Collections.IEnumerator StudioSplash()
         {
-            const float LogoIn = 0.5f, Hold = 1.6f, Out = 0.6f, Zoom = 4f;
+            const float Hold = 0.7f, Out = 0.7f, Zoom = 4f, ZoomOut = 0.12f;
             var cv = NewCanvas("Studio Splash", 300, true);
             var group = cv.gameObject.AddComponent<CanvasGroup>();
             var bg = Img(cv.transform, White, PixelArt.StudioBg, false, true, "Splash bg");
             bg.rectTransform.Fill();
-            var tex = PixelArt.StudioLogoTexture();
-            var logo = Img(cv.transform, Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f), new Color(1f, 1f, 1f, 0f), false, false, "Studio logo");
+            var frame = new PixelArt.Canvas(PixelArt.StudioW, PixelArt.StudioH);
+            var tex = new Texture2D(frame.W, frame.H, TextureFormat.RGBA32, false) { name = "StudioLogo", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+            var logo = Img(cv.transform, sprite, Color.white, false, false, "Studio logo");
             logo.AtCenter(0f, 0f, tex.width * Zoom, tex.height * Zoom);
 
-            bool Skip() => Input.anyKeyDown;
+            void Draw(float at) { PixelArt.DrawStudioLogo(at, frame); tex.SetPixels32(frame.Px); tex.Apply(false); }
             float t = 0f;
-            for (; t < LogoIn + Hold && !Skip(); t += Time.unscaledDeltaTime)
+            for (; t < PixelArt.StudioAnimEnd + Hold && !Input.anyKeyDown; t += Time.unscaledDeltaTime)
             {
-                logo.color = new Color(1f, 1f, 1f, Smooth(Mathf.Clamp01(t / LogoIn)));
+                Draw(t);
                 yield return null;
             }
-            logo.color = Color.white;
+            Draw(99f);                                         // bỏ qua giữa chừng: hiện logo đầy đủ rồi mới mờ đi
             for (t = 0f; t < Out; t += Time.unscaledDeltaTime)
             {
-                group.alpha = 1f - Smooth(t / Out);
+                float p = Smooth(t / Out);
+                group.alpha = 1f - p;
+                logo.rectTransform.localScale = Vector3.one * (1f + ZoomOut * p);
                 yield return null;
             }
             Destroy(cv.gameObject);
+            Destroy(sprite);
             Destroy(tex);
         }
 
